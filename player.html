@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Ad Player Simulation</title>
+</head>
+<body>
+
+<video id="video" width="600" controls>
+    <source src="sample.mp4" type="video/mp4">
+</video>
+
+<script>
+    let trackingUrls = {};
+    let firedEvents = {};
+
+    async function loadVast() {
+        const response = await fetch("http://localhost:8080/vast?campaignId=1&deviceId=device123");
+        const xmlText = await response.text();
+
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+
+        const trackingNodes = xmlDoc.getElementsByTagName("Tracking");
+
+        for (let node of trackingNodes) {
+            const event = node.getAttribute("event");
+            const url = node.textContent.trim();
+            trackingUrls[event] = url;
+        }
+
+        console.log("Tracking URLs:", trackingUrls);
+    }
+
+    const video = document.getElementById("video");
+
+    video.addEventListener("play", () => {
+        console.log("Play event triggered");
+        fireTracking("start");
+    });
+
+    video.addEventListener("timeupdate", () => {
+        const percent = (video.currentTime / video.duration) * 100;
+        console.log("Progress:", percent);
+
+        if (percent >= 25) fireTracking("firstQuartile");
+        if (percent >= 50) fireTracking("midpoint");
+        if (percent >= 99) fireTracking("complete"); // safer than 100
+    });
+
+    function fireTracking(eventName) {
+        if (firedEvents[eventName]) return;
+
+        firedEvents[eventName] = true;
+
+        console.log("Firing event:", eventName);
+
+        if (trackingUrls[eventName]) {
+            fetch(trackingUrls[eventName])
+                .then(res => console.log(eventName + " fired →", res.status))
+                .catch(err => console.error("Fetch error:", err));
+        } else {
+            console.log("No tracking URL for:", eventName);
+        }
+    }
+
+    loadVast();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+<VAST version="3.0">
+    <Ad>
+        <InLine>
+            <AdSystem>DemoAdSystem</AdSystem>
+            <Creatives>
+                <Creative>
+                    <Linear>
+                        <TrackingEvents>
+                            <Tracking event="start">
+                                http://localhost:8081/track?impid={{IMPID}}&amp;cid={{CID}}&amp;device={{DEVICE}}&amp;event=start
+                            </Tracking>
+
+                            <Tracking event="firstQuartile">
+                                http://localhost:8081/track?impid={{IMPID}}&amp;cid={{CID}}&amp;device={{DEVICE}}&amp;event=25
+                            </Tracking>
+
+                            <Tracking event="midpoint">
+                                http://localhost:8081/track?impid={{IMPID}}&amp;cid={{CID}}&amp;device={{DEVICE}}&amp;event=50
+                            </Tracking>
+
+                            <Tracking event="complete">
+                                http://localhost:8081/track?impid={{IMPID}}&amp;cid={{CID}}&amp;device={{DEVICE}}&amp;event=100
+                            </Tracking>
+                        </TrackingEvents>
+                    </Linear>
+                </Creative>
+            </Creatives>
+        </InLine>
+    </Ad>
+</VAST>
